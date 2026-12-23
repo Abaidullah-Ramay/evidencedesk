@@ -1,0 +1,38 @@
+# Local clean-start: docker compose up --build   →  UI http://127.0.0.1:8506 · API http://127.0.0.1:8106/docs
+# Ports are published on loopback only. Fixture mode by default; live mode needs EVIDENCEDESK_MODE=live plus
+# ANTHROPIC_API_KEY in your shell or .env (never committed), and costs money.
+name: evidencedesk-06
+
+services:
+  api:
+    build: .
+    image: evidencedesk:local
+    command: ["evidencedesk", "api"]
+    environment:
+      EVIDENCEDESK_MODE: ${EVIDENCEDESK_MODE:-fixture}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports:
+      - "127.0.0.1:8106:8106"
+    volumes:
+      - runtime:/app/.runtime
+    restart: unless-stopped
+
+  ui:
+    image: evidencedesk:local
+    depends_on:
+      api:
+        condition: service_healthy
+    command: ["evidencedesk", "ui"]
+    environment:
+      EVIDENCEDESK_API_BASE_URL: http://api:8106
+    ports:
+      - "127.0.0.1:8506:8506"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8506/_stcore/health', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  runtime:

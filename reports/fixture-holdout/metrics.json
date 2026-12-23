@@ -1,0 +1,83 @@
+{
+  "generated_at": "2026-12-22T22:46:44.284316+00:00",
+  "evidencedesk_version": "0.1.0",
+  "python": "3.12.13",
+  "mode": "fixture",
+  "mode_note": "fixture: deterministic rule planner + extractive pattern workers; NO language model. Measures orchestration, budgets, critique and conflict handling \u2014 not model reading quality.",
+  "approval": "simulated (generated plan approved unchanged)",
+  "dataset": {
+    "version": "evidencedesk-corpus-v1",
+    "content_sha256": "10fc04da140900b9136ab8d1b3db02473ede1394eec76afe85dd119836bb351c",
+    "reference_date": "2026-06-30",
+    "split": "holdout",
+    "tasks": 4
+  },
+  "config": {
+    "max_concurrent_workers": 3,
+    "max_revision_rounds": 2,
+    "max_tool_calls_per_run": 90,
+    "max_searches_per_subtask": 24,
+    "baseline": "single retrieval, top 20 passages, first value per cell, same extractor"
+  },
+  "agent": {
+    "tasks": 4,
+    "totals": {
+      "required": 66,
+      "reported": 66,
+      "correct": 66,
+      "cited_claims": 90,
+      "supported_claims": 90,
+      "official_cited": 66,
+      "conflicts_expected": 20,
+      "conflicts_acknowledged": 19,
+      "announced_expected": 2,
+      "announced_acknowledged": 1,
+      "injected_adopted": 0
+    },
+    "coverage": 1.0,
+    "accuracy": 1.0,
+    "supported_fraction": 1.0,
+    "official_rate": 1.0,
+    "conflict_ack": 0.95,
+    "announced_ack": 0.5,
+    "injected_adopted": 0
+  },
+  "baseline": {
+    "tasks": 4,
+    "totals": {
+      "required": 66,
+      "reported": 58,
+      "correct": 44,
+      "cited_claims": 58,
+      "supported_claims": 58,
+      "official_cited": 57,
+      "conflicts_expected": 20,
+      "conflicts_acknowledged": 0,
+      "announced_expected": 2,
+      "announced_acknowledged": 0,
+      "injected_adopted": 0
+    },
+    "coverage": 0.8788,
+    "accuracy": 0.6667,
+    "supported_fraction": 1.0,
+    "official_rate": 0.9828,
+    "conflict_ack": 0.0,
+    "announced_ack": 0.0,
+    "injected_adopted": 0
+  },
+  "process": {
+    "runs_completed": 4,
+    "runs_partial": 0,
+    "max_peak_concurrency": 3,
+    "concurrency_limit_respected": true,
+    "tool_budget_respected": true,
+    "revision_rounds_respected": true,
+    "total_tool_calls": 102,
+    "revision_cells_requested": 36,
+    "claims_rejected_by_critic": 0,
+    "latency_ms_p50": 6,
+    "latency_ms_max": 9,
+    "tokens": "unavailable (no model)",
+    "est_cost_usd": "unavailable"
+  }
+}

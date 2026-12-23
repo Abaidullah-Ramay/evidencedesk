@@ -1,0 +1,19 @@
+{
+  "content_sha256": "10fc04da140900b9136ab8d1b3db02473ede1394eec76afe85dd119836bb351c",
+  "counts": {
+    "ground_truth_claims": 86,
+    "passages": 74,
+    "sources": 36,
+    "tasks_dev": 8,
+    "tasks_holdout": 4,
+    "vendors": 4
+  },
+  "dataset_version": "evidencedesk-corpus-v1",
+  "files": {
+    "corpus.json": "f0a2e91af24f76f2cd4aa6774064e31c748523ab2227d760199c4207b9dbf275",
+    "ground_truth.json": "0fb00f5673939e60b47988e6fb88df8584aec110d617fe80c031fe5a386f7665",
+    "tasks.json": "19aef9e8c2c80626611b0bc43354d3fca86c6c5d40b4dcb6c31dc7d649a62c57"
+  },
+  "reference_date": "2026-06-30",
+  "seed": 20260630
+}

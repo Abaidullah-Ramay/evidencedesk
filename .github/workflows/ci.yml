@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# No secrets are used: everything runs in fixture mode. The live Anthropic test is skipped (opt-in only).
+env:
+  EVIDENCEDESK_MODE: fixture
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.5"
+      - name: Install (locked)
+        run: uv sync --frozen --extra ui --group dev
+      - name: Lint
+        run: uv run ruff check src tests ui scripts
+      - name: Format
+        run: uv run ruff format --check src tests ui scripts
+      - name: Type check
+        run: uv run mypy
+      - name: Seed dataset (verifies data/manifest.json hash)
+        run: uv run evidencedesk seed
+      - name: Tests (unit, integration, process e2e)
+        run: uv run pytest -q
+      - name: Fixture evaluation reproduces committed reports
+        run: |
+          for split in dev holdout; do
+            uv run evidencedesk eval --split "$split" --out ".runtime/eval-check-$split" > /dev/null
+            uv run python scripts/check_eval_reproducible.py "reports/fixture-$split" ".runtime/eval-check-$split"
+          done
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build image
+        run: docker build -t evidencedesk:ci .
+      - name: Container readiness smoke
+        run: |
+          docker run -d --name ed -p 127.0.0.1:8106:8106 evidencedesk:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8106/readyz; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8106/readyz
+          test "$(docker inspect -f '{{.Config.User}}' ed)" = "app"
+          docker rm -f ed
